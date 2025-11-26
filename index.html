@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS Transform, Transition & Animation Demo</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 400px 1fr;
+        gap: 30px;
+        height: calc(100vh - 40px);
+      }
+
+      .controls-panel {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow-y: auto;
+        max-height: calc(100vh - 40px);
+      }
+
+      .preview-panel {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      h1 {
+        color: #667eea;
+        margin-bottom: 20px;
+        font-size: 1.8em;
+        text-align: center;
+      }
+
+      .section {
+        margin-bottom: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+      }
+
+      .section h2 {
+        color: #333;
+        font-size: 1.3em;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .control-group {
+        margin-bottom: 15px;
+      }
+
+      .control-group label {
+        display: block;
+        color: #555;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 0.9em;
+      }
+
+      .control-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      input[type="range"] {
+        flex: 1;
+        height: 8px;
+        border-radius: 5px;
+        background: #ddd;
+        outline: none;
+        -webkit-appearance: none;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        border: none;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      select {
+        padding: 8px 12px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 0.9em;
+        transition: border-color 0.3s;
+      }
+
+      input[type="text"]:focus,
+      input[type="number"]:focus,
+      select:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .value-display {
+        min-width: 80px;
+        text-align: center;
+        font-weight: bold;
+        color: #667eea;
+        font-size: 0.9em;
+        background: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+      }
+
+      .fruit-container {
+        position: relative;
+        width: 300px;
+        height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .fruit {
+        font-size: 150px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .code-display {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+        background: #2d3748;
+        color: #a0aec0;
+        padding: 20px;
+        border-radius: 10px;
+        font-family: "Courier New", monospace;
+        font-size: 0.85em;
+        line-height: 1.6;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      .code-display .property {
+        color: #63b3ed;
+      }
+
+      .code-display .value {
+        color: #68d391;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-top: 10px;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      .preset-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .preset-buttons button {
+        margin-top: 0;
+        padding: 8px;
+        font-size: 0.85em;
+      }
+
+      .animation-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+
+      .toggle-switch {
+        position: relative;
+        width: 50px;
+        height: 26px;
+        background: #ddd;
+        border-radius: 13px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .toggle-switch.active {
+        background: #667eea;
+      }
+
+      .toggle-slider {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        background: white;
+        border-radius: 50%;
+        transition: transform 0.3s;
+      }
+
+      .toggle-switch.active .toggle-slider {
+        transform: translateX(24px);
+      }
+
+      .info-box {
+        background: #fff3cd;
+        border: 2px solid #ffc107;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+        font-size: 0.85em;
+        color: #856404;
+      }
+
+      .hover-trigger {
+        text-align: center;
+        padding: 15px;
+        background: #e8f4f8;
+        border-radius: 10px;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: background 0.3s;
+      }
+
+      .hover-trigger:hover {
+        background: #d1e7f0;
+      }
+
+      .hover-trigger.active {
+        background: #667eea;
+        color: white;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #667eea;
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #764ba2;
+      }
+
+      .fruit-selector {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .fruit-option {
+        font-size: 40px;
+        cursor: pointer;
+        padding: 10px;
+        border-radius: 10px;
+        transition: transform 0.2s, background 0.2s;
+      }
+
+      .fruit-option:hover {
+        transform: scale(1.2);
+        background: #f0f0f0;
+      }
+
+      .fruit-option.selected {
+        background: #fac901;
+        transform: scale(1.1);
+      }
+
+      .preview-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .preview-tab {
+        padding: 12px 24px;
+        background: #f8f9fa;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+        color: #333;
+      }
+
+      .preview-tab:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+      }
+
+      .preview-tab.active {
+        background: linear-gradient(135deg, #dd0100, #225095);
+        color: white;
+        border-color: #dd0100;
+      }
+
+      .preview-content {
+        display: none;
+        width: 100%;
+        justify-content: center;
+        align-items: center;
+        min-height: 400px;
+      }
+
+      .preview-content.active {
+        display: flex;
+      }
+
+      .demo-image {
+        width: 250px;
+        height: 250px;
+        border-radius: 15px;
+        object-fit: cover;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+      }
+
+      .demo-card {
+        width: 280px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .card-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #dd0100, #fac901);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 80px;
+      }
+
+      .card-content {
+        padding: 20px;
+      }
+
+      .card-title {
+        font-size: 1.4em;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .card-text {
+        color: #666;
+        line-height: 1.5;
+        margin-bottom: 15px;
+      }
+
+      .card-button {
+        background: linear-gradient(135deg, #dd0100, #225095);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        width: 100%;
+        transition: transform 0.2s;
+      }
+
+      .card-button:hover {
+        transform: scale(1.05);
+      }
+
+      .profile-card {
+        width: 260px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+      }
+
+      .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #225095, #fac901);
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 60px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .profile-name {
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 8px;
+      }
+
+      .profile-role {
+        color: #dd0100;
+        font-weight: 600;
+        margin-bottom: 15px;
+      }
+
+      .profile-bio {
+        color: #666;
+        line-height: 1.5;
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Controls Panel -->
+      <div class="controls-panel">
+        <h1>🎛️ CSS Demo Controls</h1>
+
+        <div class="info-box">
+          💡 Pas de properties aan en zie direct het resultaat!
+        </div>
+
+        <!-- TRANSFORM Section -->
+        <div class="section">
+          <h2>🔄 Transform</h2>
+
+          <div class="control-group">
+            <label>Rotate (graden)</label>
+            <div class="control-row">
+              <input type="range" id="rotate" min="0" max="360" value="0" />
+              <span class="value-display" id="rotate-value">0°</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>RotateX (graden)</label>
+            <div class="control-row">
+              <input type="range" id="rotateX" min="0" max="360" value="0" />
+              <span class="value-display" id="rotateX-value">0°</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>RotateY (graden)</label>
+            <div class="control-row">
+              <input type="range" id="rotateY" min="0" max="360" value="0" />
+              <span class="value-display" id="rotateY-value">0°</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>RotateZ (graden)</label>
+            <div class="control-row">
+              <input type="range" id="rotateZ" min="0" max="360" value="0" />
+              <span class="value-display" id="rotateZ-value">0°</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Scale</label>
+            <div class="control-row">
+              <input
+                type="range"
+                id="scale"
+                min="0.5"
+                max="2"
+                step="0.1"
+                value="1"
+              />
+              <span class="value-display" id="scale-value">1</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>TranslateX (px)</label>
+            <div class="control-row">
+              <input
+                type="range"
+                id="translateX"
+                min="-200"
+                max="200"
+                value="0"
+              />
+              <span class="value-display" id="translateX-value">0px</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>TranslateY (px)</label>
+            <div class="control-row">
+              <input
+                type="range"
+                id="translateY"
+                min="-200"
+                max="200"
+                value="0"
+              />
+              <span class="value-display" id="translateY-value">0px</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>SkewX (graden)</label>
+            <div class="control-row">
+              <input type="range" id="skewX" min="-45" max="45" value="0" />
+              <span class="value-display" id="skewX-value">0°</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>SkewY (graden)</label>
+            <div class="control-row">
+              <input type="range" id="skewY" min="-45" max="45" value="0" />
+              <span class="value-display" id="skewY-value">0°</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSITION Section -->
+        <div class="section">
+          <h2>⚡ Transition</h2>
+
+          <div class="control-group">
+            <label>Duration (seconden)</label>
+            <div class="control-row">
+              <input
+                type="range"
+                id="duration"
+                min="0"
+                max="5"
+                step="0.1"
+                value="0.3"
+              />
+              <span class="value-display" id="duration-value">0.3s</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Timing Function</label>
+            <select id="timing">
+              <option value="ease">ease</option>
+              <option value="linear">linear</option>
+              <option value="ease-in">ease-in</option>
+              <option value="ease-out">ease-out</option>
+              <option value="ease-in-out">ease-in-out</option>
+              <option value="cubic-bezier(0.68, -0.55, 0.265, 1.55)">
+                bounce
+              </option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label>Delay (seconden)</label>
+            <div class="control-row">
+              <input
+                type="range"
+                id="delay"
+                min="0"
+                max="2"
+                step="0.1"
+                value="0"
+              />
+              <span class="value-display" id="delay-value">0s</span>
+            </div>
+          </div>
+
+          <div class="hover-trigger" id="hoverTrigger">
+            🖱️ Klik hier om hover te simuleren
+          </div>
+        </div>
+
+        <!-- ANIMATION Section -->
+        <div class="section">
+          <h2>🎬 Animation</h2>
+
+          <div class="animation-toggle">
+            <div class="toggle-switch" id="animToggle">
+              <div class="toggle-slider"></div>
+            </div>
+            <label>Animatie Actief</label>
+          </div>
+
+          <div class="control-group">
+            <label>Animation Type</label>
+            <select id="animType">
+              <option value="spin">Spin</option>
+              <option value="bounce">Bounce</option>
+              <option value="pulse">Pulse</option>
+              <option value="shake">Shake</option>
+              <option value="swing">Swing</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label>Duration (seconden)</label>
+            <div class="control-row">
+              <input
+                type="range"
+                id="animDuration"
+                min="0.5"
+                max="5"
+                step="0.1"
+                value="2"
+              />
+              <span class="value-display" id="animDuration-value">2s</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Iteration Count</label>
+            <div class="control-row">
+              <input
+                type="range"
+                id="animIterations"
+                min="1"
+                max="10"
+                value="1"
+              />
+              <span class="value-display" id="animIterations-value">1</span>
+              <button
+                style="width: auto; padding: 5px 15px; margin: 0"
+                id="infiniteBtn"
+              >
+                ∞
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Timing Function</label>
+            <select id="animTiming">
+              <option value="ease">ease</option>
+              <option value="linear">linear</option>
+              <option value="ease-in">ease-in</option>
+              <option value="ease-out">ease-out</option>
+              <option value="ease-in-out">ease-in-out</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Preset Buttons -->
+        <div class="section">
+          <h2>🎨 Presets</h2>
+          <div class="preset-buttons">
+            <button onclick="applyPreset('spin')">🌀 Spin</button>
+            <button onclick="applyPreset('bounce')">⬆️ Bounce</button>
+            <button onclick="applyPreset('scale')">🔍 Scale</button>
+            <button onclick="applyPreset('skew')">📐 Skew</button>
+          </div>
+          <button onclick="resetAll()">🔄 Reset Alles</button>
+        </div>
+      </div>
+
+      <!-- Preview Panel -->
+      <div class="preview-panel">
+        <h1>🎨 Live Preview</h1>
+
+        <!-- Preview Tabs -->
+        <div class="preview-tabs">
+          <div class="preview-tab active" onclick="switchPreview('fruit')">
+            🍎 Fruit
+          </div>
+          <div class="preview-tab" onclick="switchPreview('photo1')">
+            📷 Foto 1
+          </div>
+          <div class="preview-tab" onclick="switchPreview('photo2')">
+            🌄 Foto 2
+          </div>
+          <div class="preview-tab" onclick="switchPreview('card1')">
+            🎴 Card 1
+          </div>
+          <div class="preview-tab" onclick="switchPreview('card2')">
+            👤 Card 2
+          </div>
+        </div>
+
+        <!-- Fruit Preview -->
+        <div class="preview-content active" id="preview-fruit">
+          <div>
+            <div class="fruit-selector">
+              <span class="fruit-option selected" onclick="selectFruit('🍎')"
+                >🍎</span
+              >
+              <span class="fruit-option" onclick="selectFruit('🍊')">🍊</span>
+              <span class="fruit-option" onclick="selectFruit('🍋')">🍋</span>
+              <span class="fruit-option" onclick="selectFruit('🍌')">🍌</span>
+              <span class="fruit-option" onclick="selectFruit('🍉')">🍉</span>
+              <span class="fruit-option" onclick="selectFruit('🍇')">🍇</span>
+              <span class="fruit-option" onclick="selectFruit('🍓')">🍓</span>
+              <span class="fruit-option" onclick="selectFruit('🥝')">🥝</span>
+            </div>
+            <div class="fruit-container">
+              <div class="fruit" id="fruit">🍎</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo 1 Preview -->
+        <div class="preview-content" id="preview-photo1">
+          <img
+            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&h=500&fit=crop"
+            alt="Mountain Landscape"
+            class="demo-image demo-element"
+            id="photo1"
+          />
+        </div>
+
+        <!-- Photo 2 Preview -->
+        <div class="preview-content" id="preview-photo2">
+          <img
+            src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=500&h=500&fit=crop"
+            alt="Nature"
+            class="demo-image demo-element"
+            id="photo2"
+          />
+        </div>
+
+        <!-- Card 1 Preview -->
+        <div class="preview-content" id="preview-card1">
+          <div class="demo-card demo-element" id="card1">
+            <div class="card-image">🎨</div>
+            <div class="card-content">
+              <div class="card-title">Creative Design</div>
+              <div class="card-text">
+                Ontdek de kracht van moderne CSS transforms en animaties voor
+                prachtige visuele effecten.
+              </div>
+              <button class="card-button">Meer Info</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 Preview (Profile) -->
+        <div class="preview-content" id="preview-card2">
+          <div class="profile-card demo-element" id="card2">
+            <div class="profile-avatar">👨‍💻</div>
+            <div class="profile-name">Jan de Vries</div>
+            <div class="profile-role">Frontend Developer</div>
+            <div class="profile-bio">
+              Gepassioneerd door moderne webtechnologieën en creatieve CSS
+              animaties.
+            </div>
+          </div>
+        </div>
+
+        <div class="code-display" id="codeDisplay">
+          <div>/* CSS wordt hier getoond */</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Get all elements
+      const fruit = document.getElementById("fruit");
+      const photo1 = document.getElementById("photo1");
+      const photo2 = document.getElementById("photo2");
+      const card1 = document.getElementById("card1");
+      const card2 = document.getElementById("card2");
+      const codeDisplay = document.getElementById("codeDisplay");
+      const hoverTrigger = document.getElementById("hoverTrigger");
+      const animToggle = document.getElementById("animToggle");
+      const infiniteBtn = document.getElementById("infiniteBtn");
+
+      // Current active element
+      let currentElement = fruit;
+      let currentPreview = "fruit";
+
+      // State
+      let isHovering = false;
+      let animationActive = false;
+      let isInfinite = false;
+
+      // Transform controls
+      const rotate = document.getElementById("rotate");
+      const rotateX = document.getElementById("rotateX");
+      const rotateY = document.getElementById("rotateY");
+      const rotateZ = document.getElementById("rotateZ");
+      const scale = document.getElementById("scale");
+      const translateX = document.getElementById("translateX");
+      const translateY = document.getElementById("translateY");
+      const skewX = document.getElementById("skewX");
+      const skewY = document.getElementById("skewY");
+
+      // Transition controls
+      const duration = document.getElementById("duration");
+      const timing = document.getElementById("timing");
+      const delay = document.getElementById("delay");
+
+      // Animation controls
+      const animType = document.getElementById("animType");
+      const animDuration = document.getElementById("animDuration");
+      const animIterations = document.getElementById("animIterations");
+      const animTiming = document.getElementById("animTiming");
+
+      // Update display values
+      function updateDisplayValue(id, value, unit = "") {
+        document.getElementById(id + "-value").textContent = value + unit;
+      }
+
+      // Create keyframes dynamically
+      const style = document.createElement("style");
+      document.head.appendChild(style);
+
+      function createAnimations() {
+        style.textContent = `
+                @keyframes spin {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
+                }
+                @keyframes bounce {
+                    0%, 100% { transform: translateY(0); }
+                    50% { transform: translateY(-50px); }
+                }
+                @keyframes pulse {
+                    0%, 100% { transform: scale(1); }
+                    50% { transform: scale(1.3); }
+                }
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    25% { transform: translateX(-20px); }
+                    75% { transform: translateX(20px); }
+                }
+                @keyframes swing {
+                    0%, 100% { transform: rotate(0deg); }
+                    25% { transform: rotate(15deg); }
+                    75% { transform: rotate(-15deg); }
+                }
+            `;
+      }
+
+      createAnimations();
+
+      function updateFruit() {
+        const transforms = [];
+
+        // Build transform string
+        const rotateVal = rotate.value;
+        const rotateXVal = rotateX.value;
+        const rotateYVal = rotateY.value;
+        const rotateZVal = rotateZ.value;
+        const scaleVal = scale.value;
+        const txVal = translateX.value;
+        const tyVal = translateY.value;
+        const skewXVal = skewX.value;
+        const skewYVal = skewY.value;
+
+        if (rotateVal != 0) transforms.push(`rotate(${rotateVal}deg)`);
+        if (rotateXVal != 0) transforms.push(`rotateX(${rotateXVal}deg)`);
+        if (rotateYVal != 0) transforms.push(`rotateY(${rotateYVal}deg)`);
+        if (rotateZVal != 0) transforms.push(`rotateZ(${rotateZVal}deg)`);
+        if (scaleVal != 1) transforms.push(`scale(${scaleVal})`);
+        if (txVal != 0 || tyVal != 0)
+          transforms.push(`translate(${txVal}px, ${tyVal}px)`);
+        if (skewXVal != 0) transforms.push(`skewX(${skewXVal}deg)`);
+        if (skewYVal != 0) transforms.push(`skewY(${skewYVal}deg)`);
+
+        const transformValue = transforms.join(" ");
+        const transitionValue = `all ${duration.value}s ${timing.value} ${delay.value}s`;
+
+        // Apply to current element
+        currentElement.style.transform = transformValue;
+        currentElement.style.transition = transitionValue;
+
+        // Animation
+        if (animationActive) {
+          const iterValue = isInfinite ? "infinite" : animIterations.value;
+          currentElement.style.animation = `${animType.value} ${animDuration.value}s ${animTiming.value} ${iterValue}`;
+        } else {
+          currentElement.style.animation = "none";
+        }
+
+        // Update code display
+        updateCodeDisplay();
+      }
+
+      function switchPreview(previewType) {
+        // Update tabs
+        document.querySelectorAll(".preview-tab").forEach((tab) => {
+          tab.classList.remove("active");
+        });
+        event.target.classList.add("active");
+
+        // Update content
+        document.querySelectorAll(".preview-content").forEach((content) => {
+          content.classList.remove("active");
+        });
+        document
+          .getElementById(`preview-${previewType}`)
+          .classList.add("active");
+
+        // Update current element
+        currentPreview = previewType;
+        switch (previewType) {
+          case "fruit":
+            currentElement = fruit;
+            break;
+          case "photo1":
+            currentElement = photo1;
+            break;
+          case "photo2":
+            currentElement = photo2;
+            break;
+          case "card1":
+            currentElement = card1;
+            break;
+          case "card2":
+            currentElement = card2;
+            break;
+        }
+
+        // Apply current transforms to new element
+        updateFruit();
+      }
+
+      function updateCodeDisplay() {
+        const transforms = [];
+        if (rotate.value != 0) transforms.push(`rotate(${rotate.value}deg)`);
+        if (rotateX.value != 0) transforms.push(`rotateX(${rotateX.value}deg)`);
+        if (rotateY.value != 0) transforms.push(`rotateY(${rotateY.value}deg)`);
+        if (rotateZ.value != 0) transforms.push(`rotateZ(${rotateZ.value}deg)`);
+        if (scale.value != 1) transforms.push(`scale(${scale.value})`);
+        if (translateX.value != 0 || translateY.value != 0) {
+          transforms.push(
+            `translate(${translateX.value}px, ${translateY.value}px)`
+          );
+        }
+        if (skewX.value != 0) transforms.push(`skewX(${skewX.value}deg)`);
+        if (skewY.value != 0) transforms.push(`skewY(${skewY.value}deg)`);
+
+        let code = '<div style="color: #a0aec0;">.thing {</div>';
+
+        if (transforms.length > 0) {
+          code += `  <span class="property">transform:</span> <span class="value">${transforms.join(
+            " "
+          )}</span>;<br>`;
+        }
+
+        code += `  <span class="property">transition:</span> <span class="value">all ${duration.value}s ${timing.value} ${delay.value}s</span>;<br>`;
+
+        if (animationActive) {
+          const iterValue = isInfinite ? "infinite" : animIterations.value;
+          code += `  <span class="property">animation:</span> <span class="value">${animType.value} ${animDuration.value}s ${animTiming.value} ${iterValue}</span>;<br>`;
+        }
+
+        code += '<div style="color: #a0aec0;">}</div>';
+
+        codeDisplay.innerHTML = code;
+      }
+
+      // Event listeners for transforms
+      rotate.addEventListener("input", (e) => {
+        updateDisplayValue("rotate", e.target.value, "°");
+        updateFruit();
+      });
+
+      rotateX.addEventListener("input", (e) => {
+        updateDisplayValue("rotateX", e.target.value, "°");
+        updateFruit();
+      });
+
+      rotateY.addEventListener("input", (e) => {
+        updateDisplayValue("rotateY", e.target.value, "°");
+        updateFruit();
+      });
+
+      rotateZ.addEventListener("input", (e) => {
+        updateDisplayValue("rotateZ", e.target.value, "°");
+        updateFruit();
+      });
+
+      scale.addEventListener("input", (e) => {
+        updateDisplayValue("scale", e.target.value);
+        updateFruit();
+      });
+
+      translateX.addEventListener("input", (e) => {
+        updateDisplayValue("translateX", e.target.value, "px");
+        updateFruit();
+      });
+
+      translateY.addEventListener("input", (e) => {
+        updateDisplayValue("translateY", e.target.value, "px");
+        updateFruit();
+      });
+
+      skewX.addEventListener("input", (e) => {
+        updateDisplayValue("skewX", e.target.value, "°");
+        updateFruit();
+      });
+
+      skewY.addEventListener("input", (e) => {
+        updateDisplayValue("skewY", e.target.value, "°");
+        updateFruit();
+      });
+
+      // Event listeners for transitions
+      duration.addEventListener("input", (e) => {
+        updateDisplayValue("duration", e.target.value, "s");
+        updateFruit();
+      });
+
+      timing.addEventListener("change", updateFruit);
+
+      delay.addEventListener("input", (e) => {
+        updateDisplayValue("delay", e.target.value, "s");
+        updateFruit();
+      });
+
+      // Event listeners for animations
+      animType.addEventListener("change", updateFruit);
+
+      animDuration.addEventListener("input", (e) => {
+        updateDisplayValue("animDuration", e.target.value, "s");
+        updateFruit();
+      });
+
+      animIterations.addEventListener("input", (e) => {
+        updateDisplayValue("animIterations", e.target.value);
+        if (isInfinite) {
+          isInfinite = false;
+          infiniteBtn.style.background =
+            "linear-gradient(135deg, #667eea, #764ba2)";
+        }
+        updateFruit();
+      });
+
+      animTiming.addEventListener("change", updateFruit);
+
+      // Hover trigger
+      hoverTrigger.addEventListener("click", () => {
+        isHovering = !isHovering;
+        if (isHovering) {
+          hoverTrigger.classList.add("active");
+          hoverTrigger.textContent = "🖱️ Hover Actief!";
+          currentElement.style.filter =
+            "brightness(1.3) drop-shadow(0 0 20px rgba(221, 1, 0, 0.8))";
+        } else {
+          hoverTrigger.classList.remove("active");
+          hoverTrigger.textContent = "🖱️ Klik hier om hover te simuleren";
+          currentElement.style.filter = "none";
+        }
+      });
+
+      // Animation toggle
+      animToggle.addEventListener("click", () => {
+        animationActive = !animationActive;
+        if (animationActive) {
+          animToggle.classList.add("active");
+        } else {
+          animToggle.classList.remove("active");
+        }
+        updateFruit();
+      });
+
+      // Infinite button
+      infiniteBtn.addEventListener("click", () => {
+        isInfinite = !isInfinite;
+        if (isInfinite) {
+          infiniteBtn.style.background = "#f5576c";
+          animIterations.disabled = true;
+        } else {
+          infiniteBtn.style.background =
+            "linear-gradient(135deg, #667eea, #764ba2)";
+          animIterations.disabled = false;
+        }
+        updateFruit();
+      });
+
+      // Presets
+      function applyPreset(preset) {
+        resetAll();
+        switch (preset) {
+          case "spin":
+            rotate.value = 180;
+            updateDisplayValue("rotate", 180, "°");
+            duration.value = 1;
+            updateDisplayValue("duration", 1, "s");
+            break;
+          case "bounce":
+            translateY.value = -50;
+            updateDisplayValue("translateY", -50, "px");
+            duration.value = 0.5;
+            updateDisplayValue("duration", 0.5, "s");
+            timing.value = "ease-in-out";
+            break;
+          case "scale":
+            scale.value = 1.5;
+            updateDisplayValue("scale", 1.5);
+            duration.value = 0.3;
+            updateDisplayValue("duration", 0.3, "s");
+            break;
+          case "skew":
+            skewX.value = 20;
+            skewY.value = -10;
+            updateDisplayValue("skewX", 20, "°");
+            updateDisplayValue("skewY", -10, "°");
+            duration.value = 0.4;
+            updateDisplayValue("duration", 0.4, "s");
+            break;
+        }
+        updateFruit();
+      }
+
+      function resetAll() {
+        rotate.value = 0;
+        rotateX.value = 0;
+        rotateY.value = 0;
+        rotateZ.value = 0;
+        scale.value = 1;
+        translateX.value = 0;
+        translateY.value = 0;
+        skewX.value = 0;
+        skewY.value = 0;
+        duration.value = 0.3;
+        timing.value = "ease";
+        delay.value = 0;
+
+        updateDisplayValue("rotate", 0, "°");
+        updateDisplayValue("rotateX", 0, "°");
+        updateDisplayValue("rotateY", 0, "°");
+        updateDisplayValue("rotateZ", 0, "°");
+        updateDisplayValue("scale", 1);
+        updateDisplayValue("translateX", 0, "px");
+        updateDisplayValue("translateY", 0, "px");
+        updateDisplayValue("skewX", 0, "°");
+        updateDisplayValue("skewY", 0, "°");
+        updateDisplayValue("duration", 0.3, "s");
+        updateDisplayValue("delay", 0, "s");
+
+        animationActive = false;
+        animToggle.classList.remove("active");
+        isHovering = false;
+        hoverTrigger.classList.remove("active");
+        hoverTrigger.textContent = "🖱️ Klik hier om hover te simuleren";
+        currentElement.style.filter = "none";
+
+        updateFruit();
+      }
+
+      function selectFruit(emoji) {
+        fruit.textContent = emoji;
+        document.querySelectorAll(".fruit-option").forEach((option) => {
+          option.classList.remove("selected");
+        });
+        event.target.classList.add("selected");
+      }
+
+      // Initialize
+      updateFruit();
+
+      console.log(
+        "%c Transform & Transitie",
+        "color: #667eea; font-size: 50px; font-weight: bold;"
+      );
+      console.log(
+        "%cPas de sliders aan en zie direct het resultaat!",
+        "color: #764ba2; font-size: 14px;"
+      );
+    </script>
+  </body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CSS Transitions, Transforms & Animations Oefening</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 40px;
+        font-size: 2.5em;
+      }
+
+      .level {
+        margin-bottom: 50px;
+        padding: 30px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        border-left: 5px solid #667eea;
+      }
+
+      .level h2 {
+        color: #667eea;
+        margin-bottom: 10px;
+      }
+
+      .level-info {
+        color: #666;
+        margin-bottom: 20px;
+        font-style: italic;
+      }
+
+      .exercise-area {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      /* NIVEAU 1: BASIS TRANSITIONS */
+      .box-transition {
+        width: 150px;
+        height: 150px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        /* TODO: Voeg hier transition toe voor background-color, transform en box-shadow (0.3s ease) */
+      }
+
+      .box-transition:hover {
+        /* TODO: Verander background naar #f093fb */
+        /* TODO: Scale de box met 1.1 */
+        /* TODO: Voeg shadow toe: 0 10px 30px rgba(0,0,0,0.3) */
+      }
+
+      /* NIVEAU 2: MEERDERE TRANSFORMS */
+      .card-transform {
+        width: 200px;
+        height: 250px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        /* TODO: Voeg transition toe voor alle properties (0.4s ease-in-out) */
+      }
+
+      .card-transform::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        /* TODO: Voeg transition toe voor left property (0.5s) */
+      }
+
+      .card-transform:hover::before {
+        /* TODO: Verplaats de shine effect naar left: 100% */
+      }
+
+      .card-transform:hover {
+        /* TODO: Roteer 5 graden EN translateY -10px */
+        /* TODO: Vergroot box-shadow naar 0 15px 40px rgba(0,0,0,0.2) */
+      }
+
+      .card-content {
+        text-align: center;
+      }
+
+      .card-icon {
+        font-size: 60px;
+        margin-bottom: 15px;
+      }
+
+      /* NIVEAU 3: KEYFRAME ANIMATIONS */
+      @keyframes bounce {
+        /* TODO: Maak een bounce animatie:
+               0%: translateY(0)
+               50%: translateY(-30px)
+               100%: translateY(0)
+            */
+      }
+
+      @keyframes rotate-pulse {
+        /* TODO: Maak een rotatie + pulse animatie:
+               0%: rotate(0) scale(1)
+               50%: rotate(180deg) scale(1.2)
+               100%: rotate(360deg) scale(1)
+            */
+      }
+
+      .animated-box {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        /* TODO: Voeg animation toe: bounce 2s infinite ease-in-out */
+      }
+
+      .animated-circle {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        /* TODO: Voeg animation toe: rotate-pulse 3s infinite linear */
+      }
+
+      /* NIVEAU 4: COMPLEXE COMBINATIES */
+      @keyframes float {
+        /* TODO: Maak een float animatie:
+               0%, 100%: translateY(0) rotate(0)
+               25%: translateY(-20px) rotate(5deg)
+               75%: translateY(-10px) rotate(-5deg)
+            */
+      }
+
+      @keyframes glow {
+        /* TODO: Maak een glow animatie met box-shadow:
+               0%, 100%: 0 0 5px rgba(102, 126, 234, 0.5)
+               50%: 0 0 30px rgba(102, 126, 234, 1), 0 0 60px rgba(102, 126, 234, 0.7)
+            */
+      }
+
+      .advanced-card {
+        width: 180px;
+        height: 180px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: white;
+        cursor: pointer;
+        position: relative;
+        /* TODO: Voeg float animatie toe (4s infinite ease-in-out) */
+        /* TODO: Voeg glow animatie toe (2s infinite ease-in-out) */
+        /* TODO: Voeg transition toe voor transform (0.3s ease) */
+      }
+
+      .advanced-card:hover {
+        /* TODO: Scale 1.15 EN roteer 10deg */
+      }
+
+      .advanced-icon {
+        font-size: 50px;
+        margin-bottom: 10px;
+        /* TODO: Voeg transition toe voor transform (0.3s ease) */
+      }
+
+      .advanced-card:hover .advanced-icon {
+        /* TODO: Roteer 360deg EN scale 1.3 */
+      }
+
+      /* NIVEAU 5: MASTER CHALLENGE */
+      @keyframes card-flip {
+        /* TODO: Maak een 3D flip animatie:
+               0%: rotateY(0)
+               100%: rotateY(180deg)
+            */
+      }
+
+      .flip-container {
+        width: 220px;
+        height: 280px;
+        perspective: 1000px;
+        cursor: pointer;
+      }
+
+      .flipper {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+      }
+
+      .flip-container:hover .flipper {
+        /* TODO: Voeg rotateY(180deg) toe */
+      }
+
+      .front,
+      .back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .front {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+      }
+
+      .back {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+        color: white;
+        /* TODO: Voeg rotateY(180deg) toe */
+      }
+
+      @keyframes morph {
+        /* TODO: Maak een morph animatie met border-radius:
+               0%: border-radius: 20px
+               25%: border-radius: 50%
+               50%: border-radius: 20px 50% 20px 50%
+               75%: border-radius: 50%
+               100%: border-radius: 20px
+            */
+      }
+
+      .morph-box {
+        width: 150px;
+        height: 150px;
+        background: linear-gradient(135deg, #fa709a, #fee140);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        /* TODO: Voeg morph animatie toe (4s infinite ease-in-out) */
+        /* TODO: Voeg transition toe voor transform (0.3s) */
+      }
+
+      .morph-box:hover {
+        /* TODO: Scale 1.2 EN roteer 45deg */
+      }
+
+      .instructions {
+        background: #fff3cd;
+        border: 2px solid #ffc107;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+      }
+
+      .instructions h3 {
+        color: #856404;
+        margin-bottom: 10px;
+      }
+
+      .instructions ul {
+        margin-left: 20px;
+        color: #856404;
+      }
+
+      .instructions li {
+        margin-bottom: 5px;
+      }
+
+      code {
+        background: #f8f9fa;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: "Courier New", monospace;
+        color: #e83e8c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🎨 CSS Effects Oefening</h1>
+
+      <div class="instructions">
+        <h3>📋 Instructies</h3>
+        <ul>
+          <li>
+            Open de developer tools en bewerk de CSS (of open het bestand in een
+            editor)
+          </li>
+          <li>Zoek naar <code>/* TODO: ... */</code> commentaren in de CSS</li>
+          <li>Vul de ontbrekende CSS properties in volgens de instructies</li>
+          <li>
+            Test je werk door over de elementen te hoveren of ze te bekijken
+          </li>
+          <li>Gebruik de browser developer tools om te experimenteren!</li>
+        </ul>
+      </div>
+
+      <!-- NIVEAU 1 -->
+      <div class="level">
+        <h2>Niveau 1: Basis Transitions ⭐</h2>
+        <p class="level-info">
+          Leer hoe je vloeiende overgangen maakt met transitions
+        </p>
+        <p>
+          <strong>Opdracht:</strong> Maak een hover effect met
+          <code>transition</code>, <code>transform: scale()</code>,
+          <code>background</code> en <code>box-shadow</code>
+        </p>
+        <div class="exercise-area">
+          <div class="box-transition">Hover Me!</div>
+        </div>
+      </div>
+
+      <!-- NIVEAU 2 -->
+      <div class="level">
+        <h2>Niveau 2: Meerdere Transforms ⭐⭐</h2>
+        <p class="level-info">
+          Combineer verschillende transforms in één hover effect
+        </p>
+        <p>
+          <strong>Opdracht:</strong> Gebruik <code>rotate()</code>,
+          <code>translateY()</code> en een shine effect met
+          <code>::before</code>
+        </p>
+        <div class="exercise-area">
+          <div class="card-transform">
+            <div class="card-content">
+              <div class="card-icon">🎯</div>
+              <h3>Hover Card</h3>
+              <p>Hover over mij!</p>
+            </div>
+          </div>
+          <div class="card-transform">
+            <div class="card-content">
+              <div class="card-icon">🚀</div>
+              <h3>Transform</h3>
+              <p>Rotate & Lift!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NIVEAU 3 -->
+      <div class="level">
+        <h2>Niveau 3: Keyframe Animations ⭐⭐⭐</h2>
+        <p class="level-info">Maak continue animaties met @keyframes</p>
+        <p>
+          <strong>Opdracht:</strong> Definieer <code>@keyframes bounce</code> en
+          <code>@keyframes rotate-pulse</code> animaties
+        </p>
+        <div class="exercise-area">
+          <div class="animated-box">Bounce</div>
+          <div class="animated-circle">Rotate</div>
+        </div>
+      </div>
+
+      <!-- NIVEAU 4 -->
+      <div class="level">
+        <h2>Niveau 4: Complexe Combinaties ⭐⭐⭐⭐</h2>
+        <p class="level-info">Combineer meerdere animaties en hover effects</p>
+        <p>
+          <strong>Opdracht:</strong> Maak <code>float</code> en
+          <code>glow</code> animaties, combineer met hover transforms
+        </p>
+        <div class="exercise-area">
+          <div class="advanced-card">
+            <div class="advanced-icon">✨</div>
+            <span>Float & Glow</span>
+          </div>
+          <div class="advanced-card">
+            <div class="advanced-icon">🌟</div>
+            <span>Hover Me</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NIVEAU 5 -->
+      <div class="level">
+        <h2>Niveau 5: Master Challenge 🏆</h2>
+        <p class="level-info">3D transforms en complexe animaties</p>
+        <p>
+          <strong>Opdracht:</strong> Maak een 3D flip card en een morphing shape
+          met <code>perspective</code>, <code>rotateY()</code> en
+          <code>border-radius</code> animatie
+        </p>
+        <div class="exercise-area">
+          <div class="flip-container">
+            <div class="flipper">
+              <div class="front">
+                <h3>🎴 Flip Card</h3>
+                <p>Hover om te flippen!</p>
+              </div>
+              <div class="back">
+                <h3>🎉 Achterkant!</h3>
+                <p>Je hebt het gedaan!</p>
+              </div>
+            </div>
+          </div>
+          <div class="morph-box">Morph</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Log voor feedback
+      console.log(
+        "%c🎨 CSS Effects Oefening geladen!",
+        "color: #667eea; font-size: 20px; font-weight: bold;"
+      );
+      console.log(
+        "%cOpen de CSS om de TODO's te zien en in te vullen!",
+        "color: #764ba2; font-size: 14px;"
+      );
+    </script>
+  </body>
+</html>

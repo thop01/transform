@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sliding Puzzle Game</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        font-family: Arial, sans-serif;
+      }
+
+      h1 {
+        color: white;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .puzzle-container {
+        width: 600px;
+        height: 600px;
+        position: relative;
+        background: rgba(0, 0, 0, 0.3);
+        padding: 2px;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .puzzle-tile {
+        width: 100%;
+        height: 100%;
+        background-size: 600px 600px;
+        cursor: pointer;
+        transition: transform 0.5s ease;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        box-sizing: border-box;
+        position: absolute;
+      }
+
+      .puzzle-tile:hover:not(.empty) {
+        border-color: rgba(255, 255, 255, 0.8);
+        transform: scale(0.95);
+      }
+
+      .puzzle-tile.empty {
+        background: none;
+        border: none;
+        cursor: default;
+      }
+
+      .controls {
+        margin-top: 20px;
+        display: flex;
+        gap: 15px;
+      }
+
+      button {
+        padding: 12px 24px;
+        font-size: 16px;
+        background: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        transition: all 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 8px rgba(0, 0, 0, 0.4);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      .moves {
+        color: white;
+        font-size: 18px;
+        margin-top: 15px;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .win-message {
+        color: #ffeb3b;
+        font-size: 24px;
+        font-weight: bold;
+        margin-top: 15px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        display: none;
+      }
+
+      .win-message.show {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Sliding Puzzle Game</h1>
+    <div class="puzzle-container" id="puzzleContainer"></div>
+    <div class="controls">
+      <button onclick="shufflePuzzle()">Shuffle</button>
+      <button onclick="resetPuzzle()">Reset</button>
+    </div>
+    <div class="moves">Moves: <span id="moveCount">0</span></div>
+    <div class="win-message" id="winMessage">
+      🎉 Congratulations! You solved it! 🎉
+    </div>
+
+    <script>
+      class Position {
+        constructor(row, col) {
+          this.row = row;
+          this.col = col;
+        }
+
+        toIndex(gridSize) {
+          return this.row * gridSize + this.col;
+        }
+
+        static fromIndex(index, gridSize) {
+          return new Position(Math.floor(index / gridSize), index % gridSize);
+        }
+
+        isAdjacentTo(other) {
+          const rowDiff = Math.abs(this.row - other.row);
+          const colDiff = Math.abs(this.col - other.col);
+          return (
+            (rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1)
+          );
+        }
+      }
+
+      class Tile {
+        constructor(originalIndex, gridSize, isEmpty = false) {
+          this.originalIndex = originalIndex;
+          this.currentIndex = originalIndex;
+          this.gridSize = gridSize;
+          this.isEmpty = isEmpty;
+          this.tileSize = (600 - 2) / gridSize; // Account for container padding
+          this.element = this.createElement();
+          this.updatePosition();
+        }
+
+        createElement() {
+          const tile = document.createElement("div");
+          tile.className = "puzzle-tile";
+          tile.style.width = `${this.tileSize}px`;
+          tile.style.height = `${this.tileSize}px`;
+
+          if (this.isEmpty) {
+            tile.classList.add("empty");
+          } else {
+            tile.style.backgroundImage = "url('img/image.png')";
+            const pos = Position.fromIndex(this.originalIndex, this.gridSize);
+            tile.style.backgroundPosition = `-${pos.col * this.tileSize}px -${
+              pos.row * this.tileSize
+            }px`;
+          }
+
+          return tile;
+        }
+
+        updatePosition() {
+          const pos = Position.fromIndex(this.currentIndex, this.gridSize);
+          const x = pos.col * this.tileSize;
+          const y = pos.row * this.tileSize;
+          this.element.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
+        getPosition() {
+          return Position.fromIndex(this.currentIndex, this.gridSize);
+        }
+      }
+
+      class Board {
+        constructor(gridSize, containerId) {
+          this.gridSize = gridSize;
+          this.container = document.getElementById(containerId);
+          this.tiles = [];
+          this.emptyTileIndex = gridSize * gridSize - 1;
+          this.moveCount = 0;
+          this.initialize();
+        }
+
+        initialize() {
+          this.container.innerHTML = "";
+          this.tiles = [];
+          this.emptyTileIndex = this.gridSize * this.gridSize - 1;
+          this.moveCount = 0;
+
+          for (let i = 0; i < this.gridSize * this.gridSize; i++) {
+            const isEmpty = i === this.emptyTileIndex;
+            const tile = new Tile(i, this.gridSize, isEmpty);
+
+            tile.element.addEventListener("click", () =>
+              this.handleTileClickByElement(tile)
+            );
+            this.container.appendChild(tile.element);
+            this.tiles.push(tile);
+          }
+
+          this.updateMoveCount();
+        }
+
+        handleTileClickByElement(tile) {
+          // Find the current index of this tile in the array
+          const index = this.tiles.indexOf(tile);
+          if (index !== -1 && this.canMove(index)) {
+            this.moveTile(index);
+          }
+        }
+
+        handleTileClick(index) {
+          if (this.canMove(index)) {
+            this.moveTile(index);
+          }
+        }
+
+        canMove(index) {
+          const tilePos = Position.fromIndex(index, this.gridSize);
+          const emptyPos = Position.fromIndex(
+            this.emptyTileIndex,
+            this.gridSize
+          );
+          return tilePos.isAdjacentTo(emptyPos);
+        }
+
+        moveTile(index) {
+          const clickedTile = this.tiles[index];
+          const emptyTile = this.tiles[this.emptyTileIndex];
+
+          // Swap tiles in array
+          this.tiles[index] = emptyTile;
+          this.tiles[this.emptyTileIndex] = clickedTile;
+
+          // Swap current indices
+          const tempIndex = emptyTile.currentIndex;
+          emptyTile.currentIndex = clickedTile.currentIndex;
+          clickedTile.currentIndex = tempIndex;
+
+          // Update positions with animation
+          emptyTile.updatePosition();
+          clickedTile.updatePosition();
+
+          // Update empty tile index
+          this.emptyTileIndex = index;
+
+          this.moveCount++;
+          this.updateMoveCount();
+          this.checkWin();
+        }
+
+        shuffle(moves = 200) {
+          for (let i = 0; i < moves; i++) {
+            const movableTiles = this.tiles
+              .map((tile, index) => ({ tile, index }))
+              .filter(({ index }) => this.canMove(index));
+
+            if (movableTiles.length > 0) {
+              const randomTile =
+                movableTiles[Math.floor(Math.random() * movableTiles.length)];
+              this.moveTile(randomTile.index);
+            }
+          }
+          this.moveCount = 0;
+          this.updateMoveCount();
+          this.hideWinMessage();
+        }
+
+        reset() {
+          this.initialize();
+          this.hideWinMessage();
+        }
+
+        checkWin() {
+          const isSolved = this.tiles.every(
+            (tile, index) => tile.originalIndex === tile.currentIndex
+          );
+
+          if (isSolved) {
+            this.showWinMessage();
+          }
+        }
+
+        updateMoveCount() {
+          document.getElementById("moveCount").textContent = this.moveCount;
+        }
+
+        showWinMessage() {
+          document.getElementById("winMessage").classList.add("show");
+        }
+
+        hideWinMessage() {
+          document.getElementById("winMessage").classList.remove("show");
+        }
+      }
+
+      // Initialize the game
+      let board;
+
+      function shufflePuzzle() {
+        board.shuffle();
+      }
+
+      function resetPuzzle() {
+        board.reset();
+      }
+
+      // Start the game when page loads
+      window.addEventListener("DOMContentLoaded", () => {
+        board = new Board(4, "puzzleContainer");
+      });
+    </script>
+  </body>
+</html>

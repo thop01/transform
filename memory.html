@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .card-face {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transform-origin: center;
+        }
+
+        .card-front {
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        .card-front img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-back {
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .card-back::before {
+            content: '♥';
+            font-size: 60px;
+            color: #e74c3c;
+        }
+
+        /* Flip animation using scaleX */
+        .card.flipping-to-back .card-back {
+            animation: flipOut 0.3s ease-in forwards;
+        }
+
+        .card.flipping-to-back .card-front {
+            animation: flipIn 0.3s ease-out 0.3s forwards;
+            z-index: 3;
+        }
+
+        .card.flipping-to-front .card-front {
+            animation: flipOut 0.3s ease-in forwards;
+        }
+
+        .card.flipping-to-front .card-back {
+            animation: flipIn 0.3s ease-out 0.3s forwards;
+            z-index: 3;
+        }
+
+        @keyframes flipOut {
+            from {
+                transform: scaleX(1);
+                opacity: 1;
+                visibility: visible;
+            }
+            to {
+                transform: scaleX(0);
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        @keyframes flipIn {
+            from {
+                transform: scaleX(0);
+                opacity: 0;
+                visibility: hidden;
+            }
+            to {
+                transform: scaleX(1);
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+
+        .card.flipped .card-front {
+            transform: scaleX(1);
+            opacity: 1;
+            visibility: visible;
+            z-index: 3;
+        }
+
+        .card.flipped .card-back {
+            transform: scaleX(0);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .card:not(.flipped) .card-front {
+            transform: scaleX(0);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .card:not(.flipped) .card-back {
+            transform: scaleX(1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .card.matched {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .stats {
+            color: white;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Memory Game</h1>
+        <div class="game-board" id="gameBoard"></div>
+        <div class="stats">
+            <p>Moves: <span id="moves">0</span></p>
+        </div>
+    </div>
+
+    <script>
+        class MemoryGame {
+            constructor() {
+                this.cards = [];
+                this.flippedCards = [];
+                this.matchedPairs = 0;
+                this.moves = 0;
+                this.canFlip = true;
+                this.gameBoard = document.getElementById('gameBoard');
+                this.movesDisplay = document.getElementById('moves');
+                
+                this.init();
+            }
+
+            init() {
+                // Create pairs of images (8 pairs for 16 cards)
+                const images = [];
+                for (let i = 1; i <= 8; i++) {
+                    images.push(i, i);
+                }
+                
+                // Shuffle the images
+                this.shuffle(images);
+                
+                // Create card elements
+                images.forEach((imageId, index) => {
+                    const card = this.createCard(imageId, index);
+                    this.gameBoard.appendChild(card);
+                    this.cards.push(card);
+                });
+            }
+
+            createCard(imageId, index) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.imageId = imageId;
+                card.dataset.index = index;
+                
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-face card-back"></div>
+                        <div class="card-face card-front">
+                            <img src="img/Photo (${imageId}).png" alt="Card ${imageId}">
+                        </div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', () => this.flipCard(card));
+                
+                return card;
+            }
+
+            flipCard(card) {
+                // Prevent flipping if:
+                // - Currently processing a mismatch
+                // - Card is already flipped
+                // - Card is already matched
+                // - Two cards are already flipped
+                if (!this.canFlip || 
+                    card.classList.contains('flipped') || 
+                    card.classList.contains('matched') ||
+                    this.flippedCards.length >= 2) {
+                    return;
+                }
+
+                // Start flip animation
+                card.classList.add('flipping-to-back');
+                
+                // Add flipped class after 300ms (when back finishes shrinking)
+                setTimeout(() => {
+                    card.classList.add('flipped');
+                    this.flippedCards.push(card);
+                    
+                    // Check for match when two cards are flipped
+                    if (this.flippedCards.length === 2) {
+                        this.moves++;
+                        this.movesDisplay.textContent = this.moves;
+                        this.checkMatch();
+                    }
+                }, 300);
+
+                // Remove animation class after animation completes
+                setTimeout(() => {
+                    card.classList.remove('flipping-to-back');
+                }, 600);
+            }
+
+            checkMatch() {
+                this.canFlip = false;
+                const [card1, card2] = this.flippedCards;
+                const imageId1 = card1.dataset.imageId;
+                const imageId2 = card2.dataset.imageId;
+
+                if (imageId1 === imageId2) {
+                    // Match found - keep cards flipped
+                    setTimeout(() => {
+                        card1.classList.add('matched');
+                        card2.classList.add('matched');
+                        this.flippedCards = [];
+                        this.matchedPairs++;
+                        this.canFlip = true;
+
+                        // Check if game is won
+                        if (this.matchedPairs === 8) {
+                            setTimeout(() => {
+                                alert(`Congratulations! You won in ${this.moves} moves!`);
+                            }, 500);
+                        }
+                    }, 600);
+                } else {
+                    // No match - flip cards back
+                    setTimeout(() => {
+                        card1.classList.add('flipping-to-front');
+                        card2.classList.add('flipping-to-front');
+                        
+                        setTimeout(() => {
+                            card1.classList.remove('flipped', 'flipping-to-front');
+                            card2.classList.remove('flipped', 'flipping-to-front');
+                            this.flippedCards = [];
+                            this.canFlip = true;
+                        }, 600);
+                    }, 1000);
+                }
+            }
+
+            shuffle(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+        }
+
+        // Start the game
+        new MemoryGame();
+    </script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+      }
+
+      .container {
+        display: flex;
+        height: 100vh;
+        width: 100vh;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .animal-card {
+        width: 400px;
+        height: 600px;
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        border: 3px solid gold;
+        border-radius: 20px;
+        padding: 20px;
+        transition: all 300ms ease;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3),
+          0 0 20px rgba(255, 215, 0, 0.4),
+          inset 0 0 60px rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .animal-card::before {
+        content: "★ LIMITED EDITION ★";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: gold;
+        color: #333;
+        padding: 5px 20px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 12px;
+        letter-spacing: 2px;
+        z-index: 10;
+        box-shadow: 0 2px 10px rgba(255, 215, 0, 0.6);
+      }
+
+      .animal-card::after {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(
+          45deg,
+          transparent 30%,
+          rgba(255, 255, 255, 0.1) 50%,
+          transparent 70%
+        );
+        animation: shine 3s infinite;
+      }
+
+      @keyframes shine {
+        0% {
+          transform: translateX(-100%) translateY(-100%) rotate(45deg);
+        }
+        100% {
+          transform: translateX(100%) translateY(100%) rotate(45deg);
+        }
+      }
+
+      .animal-card:hover {
+        transform: scale(1.05) rotateY(5deg);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+          0 0 40px rgba(255, 215, 0, 0.6),
+          inset 0 0 80px rgba(255, 255, 255, 0.2);
+      }
+
+      .animal-card img {
+        width: 100%;
+        border-radius: 15px;
+        border: 2px solid rgba(255, 215, 0, 0.5);
+        position: relative;
+        z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="animal-card">
+        <img src="img/katjes/Photo (6).png" alt="mijn kat" />
+        <h3
+          style="
+            color: #1a1a1a;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.3);
+            margin-top: 15px;
+            font-size: 32px;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+          "
+        >
+          Shadowpurr
+        </h3>
+        <p
+          style="
+            color: #1a1a1a;
+            text-shadow: 0.5px 0.5px 1px rgba(255, 255, 255, 0.3);
+            line-height: 1.4;
+          "
+        >
+          Shadowpurr ziet eruit als een angstaanjagende jager met scherpe
+          klauwen en gloeiende ogen, maar in werkelijkheid is hij een
+          zachtaardige metgezel die graag knuffelt. Zijn gespin kan zelfs
+          vijanden kalmeren.
+        </p>
+        <h4
+          style="
+            color: #1a1a1a;
+            text-shadow: 0.5px 0.5px 1px rgba(255, 255, 255, 0.3);
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.5px;
+          "
+        >
+          Mogelijke acties
+        </h4>
+        <ol
+          style="
+            color: #1a1a1a;
+            text-shadow: 0.5px 0.5px 1px rgba(255, 255, 255, 0.2);
+          "
+        >
+          <li>Shadow Claw - 80 schade</li>
+          <li>Heart Melt - Kalmeert tegenstanders en herstelt 30 HP.</li>
+        </ol>
+        <h4
+          style="
+            color: #1a1a1a;
+            text-shadow: 0.5px 0.5px 1px rgba(255, 255, 255, 0.3);
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.5px;
+          "
+        >
+          Eigenschappen
+        </h4>
+        <ul
+          style="
+            color: #1a1a1a;
+            text-shadow: 0.5px 0.5px 1px rgba(255, 255, 255, 0.2);
+          "
+        >
+          <li>Power Level: 410</li>
+          <li>hp: 120</li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>
